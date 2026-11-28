@@ -405,9 +405,11 @@ function rawPointToRoot(root, refObj, rawPoint) {
 }
 
 function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
-  const cylObj = nameMap.get(def.cyl.toLowerCase());
-  const rodObj = nameMap.get(def.rod.toLowerCase());
-  if (!cylObj || !rodObj) return null;
+  const cylNames = Array.isArray(def.cyl) ? def.cyl : [def.cyl];
+  const rodNames = Array.isArray(def.rod) ? def.rod : [def.rod];
+  const cylObjs = cylNames.map((n) => nameMap.get(n.toLowerCase())).filter(Boolean);
+  const rodObjs = rodNames.map((n) => nameMap.get(n.toLowerCase())).filter(Boolean);
+  if (!cylObjs.length || !rodObjs.length) return null;
 
   const upperPos = rawPointToRoot(root, refObj, def.upperPin);
   const lowerPos = rawPointToRoot(root, refObj, def.lowerPin);
@@ -417,7 +419,7 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   upperPivot.position.copy(upperPos);
   root.add(upperPivot);
   root.updateMatrixWorld(true);
-  upperPivot.attach(cylObj);
+  for (const obj of cylObjs) upperPivot.attach(obj);
 
   const lowerLocalInMain = mainPivot.worldToLocal(root.localToWorld(lowerPos.clone()));
   const lowerPivot = new THREE.Group();
@@ -425,7 +427,7 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   lowerPivot.position.copy(lowerLocalInMain);
   mainPivot.add(lowerPivot);
   mainPivot.updateMatrixWorld(true);
-  lowerPivot.attach(rodObj);
+  for (const obj of rodObjs) lowerPivot.attach(obj);
 
   const restPhi = Math.atan2(-(lowerPos.y - upperPos.y), lowerPos.z - upperPos.z);
 
@@ -503,8 +505,8 @@ function setupImplementRig(root, gltfScene) {
     hingeRaw: [-37.22, 35.73, 9.23],
     partNames: cangkulParts,
     actuators: [
-      { id: 'cangkul_L', cyl: 'Body740', rod: 'Body739', upperPin: [-24.53, 27.72, 19.49], lowerPin: [-24.53, 10.94, 5.54] },
-      { id: 'cangkul_R', cyl: 'Body747', rod: 'Body751', upperPin: [-49.9, 27.72, 19.49], lowerPin: [-49.9, 10.94, 5.54] },
+      { id: 'cangkul_L', cyl: ['Body740', 'Body744'], rod: 'Body739', upperPin: [-24.53, 27.72, 19.49], lowerPin: [-24.53, 10.94, 5.54] },
+      { id: 'cangkul_R', cyl: ['Body747', 'Body745'], rod: 'Body751', upperPin: [-49.9, 27.72, 19.49], lowerPin: [-49.9, 10.94, 5.54] },
     ],
     minAngle: -0.06,
     maxAngle: 0.68,
