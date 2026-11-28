@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pratinjau dan unduhan poster PDF PKM-KC UGV Bioremediasi SRB-FeOB Universitas Jenderal Soedirman.">
+  <title>Unduhan Poster | UGV SRB-FeOB — PKM-KC UNSOED 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="btn btn-secondary" href="./index.html" aria-label="Kembali ke halaman utama" style="white-space: nowrap;">← Kembali</a>
+      <a class="btn btn-primary header-cta" href="./simulasi.html">Coba Simulasi UGV</a>
+    </div>
+  </header>
+
+  <div class="hazard-strip" aria-hidden="true"></div>
+
+  <main class="download-main">
+    <div class="container">
+      <div class="download-stack">
+        <div class="section-head" style="margin-bottom: 0;">
+          <span class="section-kicker">Dokumen Presentasi</span>
+          <h1 class="section-title">Poster Proyek UGV SRB-FeOB</h1>
+          <p class="section-desc">
+            Pratinjau dan unduhan poster PKM-KC Rektor Cup V 2026 — Universitas Jenderal Soedirman (format PDF).
+          </p>
+        </div>
+
+        <section class="poster-frame" aria-label="Pratinjau dan unduhan poster proyek">
+          <div class="poster-embed-wrap">
+            <object
+              id="poster-object"
+              class="poster-embed"
+              data="./assets/poster/poster-ugv-srb-feob.pdf#view=FitH"
+              type="application/pdf"
+            >
+              <iframe
+                id="poster-iframe"
+                class="poster-embed"
+                src="./assets/poster/poster-ugv-srb-feob.pdf#view=FitH"
+                title="Pratinjau Poster UGV SRB-FeOB (PDF)"
+              ></iframe>
+            </object>
+
+            <!-- Pratinjau visual di belakang embed PDF / tampil penuh bila PDF inline tidak dirender -->
+            <div id="poster-mobile-preview" class="poster-preview-card">
+              <div class="poster-preview-top">
+                <div class="brand-logos">
+                  <span class="logo-badge">
+                    <img src="./assets/images/unsoed.webp" alt="Logo Universitas Jenderal Soedirman">
+                  </span>
+                  <span class="logo-badge">
+                    <img src="./assets/images/pkmcu.webp" alt="Logo PKM Rektor Cup V 2026">
+                  </span>
+                </div>
+                <span class="pill pill-green">PKM-KC 2026</span>
+              </div>
+
+              <div>
+                <h2 style="margin: 0 0 8px; font-size: 1.08rem; line-height: 1.3;">
+                  Sistem Bioremediasi Berbasis Bakteri SRB-FeOB Terintegrasi UGV &amp; IoT
+                </h2>
+                <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">
+                  Poster PKM Rektor Cup V 2026 — Universitas Jenderal Soedirman (A4 PDF, 7,5 MB)
+                </p>
+              </div>
+
+              <img
+                class="poster-preview-img"
+                src="./assets/images/isometrik.webp"
+                alt="Desain Isometrik UGV SRB-FeOB"
+              >
+
+              <div class="poster-preview-specs">
+                <div class="poster-preview-stat">
+                  <strong>1,59 × 1,00 × 0,82 m</strong>
+                  <span>Dimensi UGV &amp; 2 tangki @ 15 L</span>
+                </div>
+                <div class="poster-preview-stat">
+                  <strong>0,2–0,3 m/s • 80 ± 20 mm</strong>
+                  <span>Kecepatan kerja &amp; kedalaman alur</span>
+                </div>
+                <div class="poster-preview-stat">
+                  <strong>≥ 60 menit (25,6 V / 40 Ah)</strong>
+                  <span>Baterai LiFePO4 &amp; 2 motor 24 V/100 W</span>
+                </div>
+                <div class="poster-preview-stat">
+                  <strong>GPS ≥ 1 Hz • 4G LTE</strong>
+                  <span>Telemetri Raspberry Pi 5 &amp; kamera</span>
+                </div>
+              </div>
+
+              <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+                Browser ini tidak menampilkan pratinjau PDF secara inline. Gunakan tombol di bawah untuk mengunduh atau membuka PDF penuh.
+              </p>
+            </div>
+
+            <div id="poster-missing" class="poster-placeholder" hidden>
+              <img src="./assets/images/isometrik.webp" alt="Pratinjau UGV SRB-FeOB" style="max-height: 220px; border-radius: 12px;">
+              <h2 style="margin: 0; font-size: 1.15rem;">Pratinjau Poster Belum Tersedia</h2>
+              <p style="margin: 0; max-width: 44ch; color: var(--text-muted); font-size: 0.95rem;">
+                Pastikan file poster PDF berada di lokasi berikut:<br>
+                <code>assets/poster/poster-ugv-srb-feob.pdf</code>
+              </p>
+            </div>
+          </div>
+
+          <div class="poster-actions">
+            <a
+              id="btn-download-poster"
+              class="btn btn-primary btn-lg"
+              href="./assets/poster/poster-ugv-srb-feob.pdf"
+              download="Poster-UGV-SRB-FeOB-PKM-2026.pdf"
+            >
+              Unduh Poster (PDF)
+            </a>
+            <a
+              id="btn-open-poster"
+              class="btn btn-outline btn-lg"
+              href="./assets/poster/poster-ugv-srb-feob.pdf"
+              target="_blank"
+              rel="noopener"
+            >
+              Buka PDF di Tab Baru
+            </a>
+          </div>
+          <p id="poster-status-note" class="slide-slot-note" hidden></p>
+        </section>
+
+        <section class="card card-accent-green" aria-label="Informasi berkas poster">
+          <h2 class="card-title">Informasi Berkas</h2>
+          <ul class="info-list">
+            <li><strong>Skema</strong><span>PKM-Karsa Cipta (PKM-KC)</span></li>
+            <li><strong>Ajang</strong><span>PKM Rektor Cup V 2026</span></li>
+            <li><strong>Institusi</strong><span>Universitas Jenderal Soedirman</span></li>
+            <li><strong>Format</strong><span>PDF</span></li>
+            <li><strong>Tim</strong><span>Shidqi A. Ghazy (H1A024054), Firman Febriana (H1G025045), Satria M. W. Irchamy (H1D024022), Vrissya Karlovta (B1D025046)</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <div class="brand-logos">
+          <span class="logo-badge">
+            <img src="./assets/images/unsoed.webp" alt="Logo Universitas Jenderal Soedirman">
+          </span>
+          <span class="logo-badge">
+            <img src="./assets/images/pkmcu.webp" alt="Logo PKM Rektor Cup V 2026">
+          </span>
+        </div>
+        <div>
+          <strong>Sistem Bioremediasi UGV SRB-FeOB &amp; IoT</strong><br>
+          <small>PKM-KC • PKM Rektor Cup V 2026 • Universitas Jenderal Soedirman</small>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a class="btn btn-secondary" href="./index.html">Halaman Utama</a>
+        <a class="btn btn-primary" href="./simulasi.html">Coba Simulasi UGV</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (async () => {
+      const posterUrl = './assets/poster/poster-ugv-srb-feob.pdf';
+      const posterObject = document.getElementById('poster-object');
+      const mobilePreview = document.getElementById('poster-mobile-preview');
+      const missingBox = document.getElementById('poster-missing');
+      const downloadBtn = document.getElementById('btn-download-poster');
+      const openBtn = document.getElementById('btn-open-poster');
+      const statusNote = document.getElementById('poster-status-note');
+
+      try {
+        const res = await fetch(posterUrl, { method: 'HEAD' });
+        const contentType = (res.headers.get('content-type') || '').toLowerCase();
+        if (!res.ok || (contentType && contentType.includes('text/html'))) {
+          throw new Error('Poster not found');
+        }
+
+        // Bila browser (mis. ponsel) tidak mendukung PDF viewer inline, sembunyikan embed agar pratinjau visual bersih
+        const supportsInlinePdf = navigator.pdfViewerEnabled !== false;
+        if (!supportsInlinePdf && posterObject) {
+          posterObject.hidden = true;
+        }
+      } catch {
+        if (posterObject) posterObject.hidden = true;
+        if (mobilePreview) mobilePreview.hidden = true;
+        if (missingBox) missingBox.hidden = false;
+        if (statusNote) {
+          statusNote.hidden = false;
+          statusNote.textContent = 'Menunggu file assets/poster/poster-ugv-srb-feob.pdf disalin ke folder proyek.';
+        }
+        const blockClick = (e) => {
+          e.preventDefault();
+          alert('File poster belum tersedia di assets/poster/poster-ugv-srb-feob.pdf.');
+        };
+        downloadBtn?.addEventListener('click', blockClick);
+        openBtn?.addEventListener('click', blockClick);
+      }
+    })();
+  </script>
+</body>
+</html>

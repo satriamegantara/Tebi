@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="PKM-KC Sistem Bioremediasi Berbasis Bakteri SRB-FeOB Terintegrasi UGV dan IoT untuk Reklamasi Lahan Tambang Berkelanjutan — Universitas Jenderal Soedirman.">
+  <title>UGV SRB-FeOB | PKM-KC Rektor Cup V 2026 — UNSOED</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three/build/three.module.js",
+        "three/addons/": "./js/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <div class="brand-logos">
+          <span class="logo-badge" title="Universitas Jenderal Soedirman">
+            <img src="./assets/images/unsoed.webp" alt="Logo Universitas Jenderal Soedirman">
+          </span>
+          <span class="logo-badge" title="PKM Rektor Cup V 2026">
+            <img src="./assets/images/pkmcu.webp" alt="Logo PKM Center UNSOED / PKM Rektor Cup V 2026">
+          </span>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">UGV SRB-FeOB</span>
+          <span class="brand-sub">PKM-KC Rektor Cup V 2026 • UNSOED</span>
+        </div>
+      </a>
+
+      <nav class="header-nav" aria-label="Navigasi utama">
+        <div class="nav-links">
+          <a href="#latar-belakang">Latar Belakang</a>
+          <a href="#mekanisme">Mekanisme</a>
+          <a href="#komponen">Komponen</a>
+          <a href="#arsitektur-iot">IoT</a>
+          <a href="#target-uji">Target Uji</a>
+          <a href="#tim">Tim</a>
+        </div>
+        <a class="btn btn-primary header-cta" href="./simulasi.html">Coba Simulasi</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Showcase 3D (Hero) -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badges">
+            <span class="pill pill-green">PKM-Karsa Cipta (PKM-KC)</span>
+            <span class="pill pill-orange">PKM Rektor Cup V 2026</span>
+          </div>
+          <h1 id="hero-heading" class="hero-title">
+            Sistem Bioremediasi Berbasis Bakteri SRB-FeOB Terintegrasi UGV dan IoT untuk Reklamasi Lahan Tambang
+            Berkelanjutan
+          </h1>
+          <p class="hero-lead">
+            Wahana darat nirawak (<em>Unmanned Ground Vehicle</em>) berukuran menengah (1,59 × 1,00 × 0,82 m) yang
+            menggabungkan cangkul 9 gigi penyalur SRB, garu penutup 11 jari, 5 nozel FeOB, dua tangki @ 15 L, dan
+            telemetri IoT waktu nyata dalam satu lintasan.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="./simulasi.html">Coba Simulasi UGV</a>
+            <a class="btn btn-secondary btn-lg" href="#latar-belakang">Baca Spesifikasi</a>
+          </div>
+
+          <div class="hero-institutions">
+            <div class="institution-chip">
+              <span class="logo-badge">
+                <img src="./assets/images/unsoed.webp" alt="Logo UNSOED">
+              </span>
+              <span>Universitas Jenderal Soedirman</span>
+            </div>
+            <div class="institution-chip">
+              <span class="logo-badge">
+                <img src="./assets/images/pkmcu.webp" alt="Logo PKM Rektor Cup V 2026">
+              </span>
+              <span>PKM Rektor Cup V 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="showcase-stage" class="showcase-stage" aria-label="Showcase model 3D UGV SRB-FeOB">
+          <canvas id="showcase-canvas" class="showcase-canvas"></canvas>
+
+          <div id="showcase-loading" class="stage-overlay">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="showcase-loading-text">Memuat model 3D UGV...</p>
+          </div>
+
+          <div id="showcase-webgl-fallback" class="stage-overlay" hidden>
+            <img src="./assets/images/isometrik.webp" alt="Tampilan isometrik UGV SRB-FeOB"
+              style="max-height: 220px; border-radius: 12px;">
+            <p>
+              <strong>WebGL 2 tidak tersedia di browser ini.</strong><br>
+              Menampilkan pratinjau isometrik UGV. Gunakan Chrome, Edge, atau Safari versi terbaru untuk berinteraksi
+              dengan model 3D.
+            </p>
+          </div>
+
+          <div class="stage-hud stage-hud-top" aria-label="Kontrol gerak komponen 3D UGV">
+            <button id="showcase-btn-cangkul" class="stage-action-btn" type="button" aria-pressed="false">
+              Cangkul: ↓ Turun
+            </button>
+            <button id="showcase-btn-bulldozer" class="stage-action-btn" type="button" aria-pressed="false">
+              Bulldozer: ↓ Turun
+            </button>
+          </div>
+
+          <div class="stage-hud">
+            <div class="stage-pill">
+              <span id="showcase-status-dot" class="stage-dot" aria-hidden="true"></span>
+              <span id="showcase-status-text">Auto-rotate aktif • Seret / cubit untuk inspeksi</span>
+            </div>
+            <div id="showcase-model-pill" class="stage-pill" hidden></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hazard-strip" aria-hidden="true"></div>
+
+    <!-- 2. Spesifikasi UGV — Urutan sesuai PRD -->
+    <section id="latar-belakang" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">01 • Latar Belakang &amp; Tujuan</span>
+          <h2 class="section-title">Urgensi Reklamasi Lahan Bekas Tambang</h2>
+          <p class="section-desc">
+            Berdasarkan catatan BPK dan Pemprov Kalimantan Timur yang dirujuk Ketua Komisi XII DPR RI (September 2025),
+            masih terdapat ribuan lubang pascatambang terbuka yang membutuhkan pemulihan bertahap, aman, dan
+            terdokumentasi.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-callout">
+            <div class="stat-number">&gt; 2.700</div>
+            <div class="stat-label">Lubang Bekas Tambang di Sekitar IKN</div>
+            <p>
+              Eksposur mineral sulfida (terutama <strong>pirit</strong>) terhadap air dan oksigen memicu pembentukan
+              <strong>Air Asam Tambang (AAT)</strong> yang menurunkan pH serta meningkatkan kelarutan dan mobilitas
+              logam berat berbahaya.
+            </p>
+          </div>
+
+          <div class="card card-accent-green">
+            <h3 class="card-title">Solusi Sub-Permukaan &amp; Ruang Lingkup Uji</h3>
+            <ul>
+              <li><strong>Perlindungan dari UV-C (254 nm):</strong> penyuntikan mikroba ke bawah alur tanah menggantikan
+                terpal penutup konvensional yang mahal dan tidak praktis di lahan luas, sekaligus menyalurkan substrat
+                organik (serasah/limbah pertanian lokal) sebagai biostimulan.</li>
+              <li><strong>Platform UGV Terpadu:</strong> prototipe berukuran 1.592 × 1.001 × 824 mm (cangkul turun)
+                memadukan olah tanah, aplikasi cairan terpisah SRB dan FeOB, serta telemetri IoT dalam satu lintasan.
+              </li>
+              <li><strong>Ruang lingkup PKM-KC:</strong> pengujian difokuskan pada kinerja mekanis, distribusi cairan
+                simulasi, daya, dan telemetri di media tanah simulasi terkarakterisasi; uji mikrobiologi &amp; kimia
+                tanah menjadi riset lanjutan.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="konsorsium" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">02 • Konsorsium Mikroba</span>
+          <h2 class="section-title">Rekayasa Stratifikasi Dua Zona Tanah</h2>
+          <p class="section-desc">
+            Kebaruan sistem terletak pada penempatan dua kelompok bakteri secara terpisah untuk mereplikasi stratifikasi
+            mikro-lingkungan anaerob di bawah permukaan dan aerob di permukaan tanah dalam satu lintasan.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-accent-green">
+            <h3 class="card-title">SRB — <em>Sulfate-Reducing Bacteria</em></h3>
+            <p><strong>Zona aplikasi:</strong> Bawah permukaan / dasar alur anaerob (80 ± 20 mm), terlindung dari
+              paparan sinar UV-C (254 nm).</p>
+            <ul>
+              <li>Mereduksi sulfat menggunakan donor elektron/substrat organik menjadi sulfida pada kondisi rendah
+                oksigen.</li>
+              <li>Membantu mengendapkan logam berat terlarut sebagai senyawa <strong>sulfida logam</strong> yang stabil
+                (misalnya FeS biologis) serta menghasilkan <strong>bikarbonat</strong> penetral keasaman.</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3 class="card-title">FeOB — <em>Iron-Oxidizing Bacteria</em></h3>
+            <p><strong>Zona aplikasi:</strong> Permukaan tanah yang teraerasi (disemprotkan melalui boom 5 nozel
+              belakang setelah alur ditutup).</p>
+            <ul>
+              <li>Mengoksidasi besi dari <strong>Fe<sup>2+</sup> menjadi Fe<sup>3+</sup></strong> dan membentuk mineral
+                oksida besi yang mampu mengadsorpsi logam berat.</li>
+              <li>Menghasilkan <em>extracellular polymeric substances</em> (EPS) yang memfasilitasi pembentukan biofilm
+                pelindung pada lapisan permukaan tanah.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="mekanisme" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">03 • Mekanisme Sistem</span>
+          <h2 class="section-title">Empat Langkah Aplikasi dalam Satu Lintasan</h2>
+          <p class="section-desc">
+            UGV menjalankan empat tahapan mekanis dan penyaluran cairan simulasi secara berurutan dengan dua jalur pompa
+            12 V yang dikendalikan independen.
+          </p>
+        </div>
+
+        <div class="grid-4 stepper-grid">
+          <article class="card step-card">
+            <div class="step-num">01</div>
+            <h3 class="card-title">Cangkul 9 Gigi</h3>
+            <p>Dua aktuator linear 12 V/1500 N (langkah 100 mm, ayunan hingga 64°) menurunkan 9 gigi cangkul depan untuk
+              membuka alur kedalaman 80 ± 20 mm.</p>
+          </article>
+
+          <article class="card step-card is-fluid">
+            <div class="step-num">02</div>
+            <h3 class="card-title">Injeksi SRB</h3>
+            <p>Pompa 12 V pertama mengalirkan cairan simulasi SRB + biostimulan dari tangki HDPE 15 L melalui manifold 9
+              saluran langsung ke dasar alur pada gigi cangkul.</p>
+          </article>
+
+          <article class="card step-card">
+            <div class="step-num">03</div>
+            <h3 class="card-title">Garu 11 Jari</h3>
+            <p>Unit garu 11 jari di bagian tengah menutup dan meratakan kembali tanah agar zona injeksi SRB di bawah
+              permukaan tetap rendah oksigen dan terlindung dari UV.</p>
+          </article>
+
+          <article class="card step-card is-fluid">
+            <div class="step-num">04</div>
+            <h3 class="card-title">Semprot FeOB</h3>
+            <p>Pompa 12 V kedua menyemprotkan cairan simulasi FeOB dari tangki 15 L kedua melalui boom 5 nozel di bagian
+              belakang secara merata pada permukaan tanah.</p>
+          </article>
+        </div>
+
+        <div class="depth-banner">
+          <strong>Kedalaman Aplikasi Terkendali: 80 ± 20 mm (Ayun Cangkul hingga 64°)</strong>
+          <span>Diuji bertahap dengan konfigurasi 3, 6, dan 9 gigi aktif (≥ 30 siklus sesuai <em>duty cycle</em>
+            aktuator).</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="komponen" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">04 • Komponen Utama</span>
+          <h2 class="section-title">Subsistem Mekanis, Fluida, Kendali, dan IoT</h2>
+          <p class="section-desc">
+            Spesifikasi perangkat keras terintegrasi pada prototipe UGV berukuran menengah berdimensi 1.592 × 1.001 ×
+            824 mm (cangkul turun) atau 1.823 × 1.001 × 759 mm (cangkul terangkat).
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card card-accent-green">
+            <h3 class="card-title">Mekanis</h3>
+            <ul>
+              <li>Rangka baja hollow (plat dasar 1.133 × 708 mm; jarak sumbu roda 780 mm)</li>
+              <li>4 roda karet 12–14 inci (diameter target 345 mm) + transmisi rantai &amp; sproket (reduksi ~6:1)</li>
+              <li>Cangkul 9 gigi berengsel + 2 aktuator linear 12 V/1500 N (langkah 100 mm)</li>
+              <li>Garu penutup 11 jari &amp; boom nozel belakang</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3 class="card-title">Fluida</h3>
+            <ul>
+              <li>2 wadah HDPE kapasitas masing-masing 15 L (total beban cairan ± 30 L)</li>
+              <li>2 pompa cairan DC 12 V dengan kendali aliran terpisah</li>
+              <li>Manifold 9 saluran SRB tertanam pada gigi cangkul</li>
+              <li>Boom 5 nozel semprot FeOB, selang fleksibel, klem, &amp; grommet pelindung</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3 class="card-title">Kendali dan Daya</h3>
+            <ul>
+              <li>2 motor gearbox DC brushed 24 V / 100 W (penggerak kiri &amp; kanan) + 2 motor driver</li>
+              <li>Baterai LiFePO4 25,6 V / 40 Ah (± 1.024 Wh nominal)</li>
+              <li>Konverter tegangan terpisah: jalur 24 V (penggerak), 12 V (pompa/aktuator), &amp; 5 V (pengendali)
+              </li>
+              <li>Relai aktuator, sekring proteksi, sakelar batas, &amp; tombol henti darurat</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3 class="card-title">IoT &amp; Instrumentasi</h3>
+            <ul>
+              <li>Komputer pengendali utama <strong>Raspberry Pi 5</strong></li>
+              <li>Kamera USB untuk umpan video visual lapangan</li>
+              <li>Modul penerima GPS (≥ 1 Hz)</li>
+              <li>Sensor level cairan pada kedua tangki &amp; modem seluler 4G LTE</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="arsitektur-iot" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">05 • Arsitektur IoT</span>
+          <h2 class="section-title">Diagram Alur Daya, Kendali, dan Telemetri</h2>
+          <p class="section-desc">
+            Pemisahan rel daya 24 V, 12 V, dan 5 V dengan proteksi sekring/henti darurat, terhubung ke pengendali
+            Raspberry Pi 5 dan sistem alur tertutup pemantauan jarak jauh melalui 4G LTE.
+          </p>
+        </div>
+
+        <div class="iot-diagram" role="region" aria-label="Diagram alur arsitektur IoT">
+          <div class="iot-flow">
+            <div class="iot-node">
+              <span class="iot-node-tag">Daya 01</span>
+              <div class="iot-node-title">Baterai LiFePO4</div>
+              <div class="iot-node-sub">25,6 V / 40 Ah (±1.024 Wh) dengan proteksi sekring dan tombol henti darurat.
+              </div>
+            </div>
+
+            <div class="iot-node">
+              <span class="iot-node-tag">Daya 02</span>
+              <div class="iot-node-title">Konverter DC-DC</div>
+              <div class="iot-node-sub">Jalur terpisah 24 V (motor), 12 V (pompa &amp; aktuator), dan 5 V (Raspberry Pi
+                5).</div>
+            </div>
+
+            <div class="iot-node is-core">
+              <span class="iot-node-tag">Prosesor</span>
+              <div class="iot-node-title">Raspberry Pi 5</div>
+              <div class="iot-node-sub">Pengolah akuisisi sensor, kendali motor driver &amp; pompa, dan gateway
+                telemetri.</div>
+            </div>
+
+            <div class="iot-node">
+              <span class="iot-node-tag">Akuisisi</span>
+              <div class="iot-node-title">Sensor, Kamera &amp; GPS</div>
+              <div class="iot-node-sub">GPS ≥ 1 Hz, kamera USB (video), sensor level tangki 15 L, dan sakelar batas.
+              </div>
+            </div>
+
+            <div class="iot-node">
+              <span class="iot-node-tag">Konektivitas</span>
+              <div class="iot-node-title">Modem 4G LTE</div>
+              <div class="iot-node-sub">Transmisi telemetri ≥ 90% dengan target jeda kendali ≤ 1 detik pada jaringan
+                uji.</div>
+            </div>
+
+            <div class="iot-node is-cloud">
+              <span class="iot-node-tag">Antarmuka</span>
+              <div class="iot-node-title">Dashboard</div>
+              <div class="iot-node-sub">Visualisasi posisi GPS, video kamera, level tangki SRB/FeOB, dan status daya.
+              </div>
+            </div>
+
+            <div class="iot-node is-cloud">
+              <span class="iot-node-tag">Pengguna</span>
+              <div class="iot-node-title">Operator</div>
+              <div class="iot-node-sub">Mengirim perintah kendali jarak jauh dan memantau uji fungsi lapangan secara
+                aman.</div>
+            </div>
+          </div>
+
+          <div class="iot-legend">
+            <span><strong>Alur Daya:</strong> Baterai LiFePO4 25,6 V → Relai &amp; DC-DC (24 V / 12 V / 5 V) → Motor,
+              Aktuator, Pompa &amp; Raspberry Pi 5</span>
+            <span><strong>Alur Data:</strong> GPS, Kamera USB &amp; Sensor Level → Raspberry Pi 5 → 4G LTE → Dashboard →
+              Operator (alur tertutup kendali &amp; telemetri)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="hazard-strip" aria-hidden="true"></div>
+
+    <section id="target-uji" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">06 • Target Uji</span>
+          <h2 class="section-title">Matriks Parameter Target Uji dan Uji Fungsi</h2>
+          <p class="section-desc">
+            Kriteria pengujian fungsional prototipe (minimal 3 ulangan per konfigurasi gigi aktif) untuk mengevaluasi
+            mobilitas, aktuator, distribusi fluida, stabilitas rangka, daya, dan IoT.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card kpi-card">
+            <div class="kpi-value">0,2 – 0,3 m/s</div>
+            <div class="kpi-label">Kecepatan Jelajah UGV</div>
+            <div class="kpi-note">Target kerja pada tanah simulasi (±17 rpm pada roda Ø 345 mm; ≤ 0,5 m/s tanpa beban; ≥
+              3 ulangan).</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-value">80 ± 20 mm</div>
+            <div class="kpi-label">Kedalaman Alur &amp; Siklus</div>
+            <div class="kpi-note">Uji ≥ 30 siklus cangkul &amp; garu (ayun 64°) secara bertahap pada 3, 6, dan 9 gigi
+              aktif tanpa tumbukan.</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-value">≤ 10% • ≤ 10%</div>
+            <div class="kpi-label">Galat Volume &amp; CV Debit</div>
+            <div class="kpi-note">Keseragaman aliran pada 9 saluran injeksi SRB dan 5 nozel semprot FeOB dengan galat
+              volume dan CV debit ≤ 10%.</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-value">± 30 L Beban</div>
+            <div class="kpi-label">Stabilitas &amp; Struktur Rangka</div>
+            <div class="kpi-note">Bebas guling dan deformasi permanen saat dua tangki 15 L terisi penuh (± 30 L) pada
+              kemiringan uji.</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-value">≥ 60 menit</div>
+            <div class="kpi-label">Durasi Operasi Sistem Daya</div>
+            <div class="kpi-note">Target dasar ≥ 60 menit; sasaran bersyarat 2 jam (daya rata-rata ≤ 410 W) mengacu ukur
+              baterai 25,6 V / 40 Ah.</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-value">≥ 1 Hz • ≤ 1 dtk</div>
+            <div class="kpi-label">GPS, Transmisi ≥ 90% &amp; Jeda</div>
+            <div class="kpi-note">Laju GPS ≥ 1 Hz, keberhasilan transmisi data/video ≥ 90%, dan jeda perintah kendali ≤
+              1 detik di jaringan uji.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap-swot" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">07 • Roadmap &amp; SWOT</span>
+          <h2 class="section-title">Jadwal Kegiatan 4 Bulan dan Analisis SWOT</h2>
+          <p class="section-desc">
+            Rencana pelaksanaan PKM-KC selama empat bulan (total anggaran Rp10.000.000: Belmawa Rp8.000.000 dan
+            Perguruan Tinggi Rp2.000.000) beserta tinjauan SWOT teknis.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">Roadmap Pelaksanaan (4 Bulan)</h3>
+            <div class="timeline">
+              <div class="timeline-item">
+                <span class="timeline-phase">Bulan 1</span>
+                <div>
+                  <strong>Data Sekunder, Desain CAD &amp; Pengadaan</strong>
+                  <p>Verifikasi inventaris lab, perhitungan torsi/traksi &amp; rasio rantai 6:1, finalisasi gambar kerja
+                    1,59 × 1,00 × 0,82 m, serta survei dan pengadaan komponen.</p>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-phase">Bulan 2</span>
+                <div>
+                  <strong>Fabrikasi Mekanis &amp; Perakitan Fluida</strong>
+                  <p>Pembuatan rangka baja hollow, poros, transmisi rantai-sproket, perakitan cangkul 9 gigi, garu 11
+                    jari, 2 aktuator 12 V, 2 tangki 15 L, 2 pompa, dan 5 nozel.</p>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-phase">Bulan 3</span>
+                <div>
+                  <strong>Integrasi Daya, IoT &amp; Kalibrasi 3/6/9 Gigi</strong>
+                  <p>Instalasi kelistrikan 24 V/12 V/5 V &amp; pengaman, pemrograman dashboard Raspberry Pi 5 + 4G LTE,
+                    kalibrasi debit cairan, serta uji fungsi bertahap 3, 6, dan 9 gigi aktif.</p>
+                </div>
+              </div>
+              <div class="timeline-item">
+                <span class="timeline-phase">Bulan 4</span>
+                <div>
+                  <strong>Uji Keandalan, Evaluasi &amp; Luaran Program</strong>
+                  <p>Pengujian stabilitas beban 30 L, ketahanan baterai, perbaikan desain bila diperlukan, penyusunan
+                    laporan akhir, video fungsional, dan publikasi.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Analisis SWOT</h3>
+            <div class="swot-grid">
+              <div class="swot-box is-s">
+                <h4><span class="swot-letter">S</span>Strengths</h4>
+                <ul>
+                  <li>Rekayasa stratifikasi aktif SRB (bawah alur terlindung UV-C 254 nm) &amp; FeOB (permukaan) dalam
+                    satu lintasan.</li>
+                  <li>Dua jalur pompa independen (9 saluran SRB &amp; 5 nozel FeOB) serta pantauan IoT 4G LTE waktu
+                    nyata.</li>
+                </ul>
+              </div>
+              <div class="swot-box is-w">
+                <h4><span class="swot-letter">W</span>Weaknesses</h4>
+                <ul>
+                  <li>Target operasi bersyarat 2 jam bergantung pada konsumsi daya nyata motor &amp; aktuator di tanah
+                    (dasar ≥ 60 menit).</li>
+                  <li>Uji PKM-KC terbatas pada tanah simulasi; efek mikrobiologis &amp; kimia tanah tambang aktual perlu
+                    riset lanjutan.</li>
+                </ul>
+              </div>
+              <div class="swot-box is-o">
+                <h4><span class="swot-letter">O</span>Opportunities</h4>
+                <ul>
+                  <li>Menjawab urgensi reklamasi &gt; 2.700 lubang bekas tambang di sekitar IKN secara bertahap dan
+                    terdokumentasi.</li>
+                  <li>Menggantikan penggunaan terpal penutup anti-UV konvensional yang mahal dan tidak praktis pada
+                    lahan luas.</li>
+                </ul>
+              </div>
+              <div class="swot-box is-t">
+                <h4><span class="swot-letter">T</span>Threats</h4>
+                <ul>
+                  <li>Gaya tahan tanah tinggi dan beban aktuator (30 siklus <em>duty cycle</em>) pada kontur tambang
+                    yang keras atau miring.</li>
+                  <li>Kestabilan sinyal seluler 4G LTE di area pascatambang terpencil yang memengaruhi target jeda
+                    perintah ≤ 1 detik.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="spec-chip-row">
+              <span class="spec-chip"><strong>Anggaran:</strong> Rp10.000.000</span>
+              <span class="spec-chip"><strong>Belmawa:</strong> Rp8.000.000</span>
+              <span class="spec-chip"><strong>PT:</strong> Rp2.000.000</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tim" class="spec-section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">08 • Tim Pelaksana</span>
+          <h2 class="section-title">Tim PKM-KC Universitas Jenderal Soedirman</h2>
+          <p class="section-desc">
+            Kolaborasi lintas disiplin Teknik Elektro, Teknik Mesin, Informatika, dan Mikrobiologi pada ajang PKM Rektor
+            Cup V 2026.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card team-card">
+            <div class="team-avatar" aria-hidden="true">SH</div>
+            <h3 class="card-title">Shidqi Abiyyu Ghazy</h3>
+            <div class="team-id">NIM H1A024054</div>
+            <div class="team-role">Ketua Tim • Teknik Elektro</div>
+            <p>Koordinasi program, skematik kelistrikan, sistem daya baterai LiFePO4, kendali motor driver, dan sistem
+              pompa injektor (12–14 jam/minggu).</p>
+          </article>
+
+          <article class="card team-card">
+            <div class="team-avatar" aria-hidden="true">FI</div>
+            <h3 class="card-title">Firman Febriana</h3>
+            <div class="team-id">NIM H1G025045</div>
+            <div class="team-role">Anggota • Teknik Mesin</div>
+            <p>Perancangan CAD 3D UGV, perhitungan mekanis penggerak 4 roda, unit cangkul &amp; garu pembajak tanah,
+              serta fabrikasi rangka fisik (12 jam/minggu).</p>
+          </article>
+
+          <article class="card team-card">
+            <div class="team-avatar" aria-hidden="true">SA</div>
+            <h3 class="card-title">Satria Megantara Wildan Irchamy</h3>
+            <div class="team-id">NIM H1D024022</div>
+            <div class="team-role">Anggota • Informatika</div>
+            <p>Pemrograman pengendali Raspberry Pi 5, integrasi modul 4G LTE, GPS, dan kamera USB, serta pengembangan
+              dashboard telemetri IoT (12 jam/minggu).</p>
+          </article>
+
+          <article class="card team-card">
+            <div class="team-avatar" aria-hidden="true">VR</div>
+            <h3 class="card-title">Vrissya Karlovta</h3>
+            <div class="team-id">NIM B1D025046</div>
+            <div class="team-role">Anggota • Mikrobiologi</div>
+            <p>Kajian biokontrol &amp; stratifikasi konsorsium bakteri SRB-FeOB, formulasi konsep biostimulan substrat
+              organik, dan analisis literatur AMD (14 jam/minggu).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="hazard-strip" aria-hidden="true"></div>
+
+    <!-- 3. CTA tepat di bagian paling bawah sebelum footer -->
+    <section class="cta-section" aria-labelledby="cta-heading">
+      <div class="container cta-box">
+        <h2 id="cta-heading">Coba Simulasi UGV</h2>
+        <p>
+          Uji gerak dasar UGV SRB-FeOB secara langsung di browser menggunakan kontrol diferensial 2 motor DC 24 V/100 W
+          pada rentang kecepatan kerja 0,2–0,3 m/s melalui keyboard (WASD/Panah) maupun tombol sentuh di ponsel.
+        </p>
+        <a class="btn btn-primary btn-lg" href="./simulasi.html">Coba Simulasi UGV →</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4. Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <div class="brand-logos">
+          <span class="logo-badge">
+            <img src="./assets/images/unsoed.webp" alt="Logo Universitas Jenderal Soedirman">
+          </span>
+          <span class="logo-badge">
+            <img src="./assets/images/pkmcu.webp" alt="Logo PKM Rektor Cup V 2026">
+          </span>
+        </div>
+        <div>
+          <strong>Sistem Bioremediasi UGV SRB-FeOB &amp; IoT</strong><br>
+          <small>PKM-KC • PKM Rektor Cup V 2026 • Universitas Jenderal Soedirman</small>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <a class="btn btn-secondary" href="./simulasi.html">Simulasi 3D</a>
+        <a class="btn btn-primary" href="./unduhan.html">Unduh Poster Proyek (PDF)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/showcase.js"></script>
+</body>
+
+</html>

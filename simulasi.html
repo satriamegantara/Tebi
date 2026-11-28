@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Simulasi 3D interaktif gerak diferensial UGV SRB-FeOB langsung di browser.">
+  <title>Simulasi 3D UGV SRB-FeOB | PKM-KC UNSOED 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./js/vendor/three/build/three.module.js",
+        "three/addons/": "./js/vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="sim-page">
+  <header class="sim-header">
+    <div class="sim-header-inner">
+      <div class="sim-title-group">
+        <a class="btn btn-secondary btn-sim" href="./index.html">← Kembali</a>
+        <h1 class="sim-title">Simulasi UGV SRB-FeOB</h1>
+      </div>
+
+      <div class="sim-toolbar">
+        <button id="btn-camera-mode" class="btn btn-secondary btn-sim" type="button" aria-pressed="true">
+          Kamera: Ikuti UGV
+        </button>
+        <button id="btn-reset" class="btn btn-primary btn-sim" type="button">
+          Reset Posisi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="sim-viewport" class="sim-viewport">
+    <canvas id="sim-canvas" class="sim-canvas" aria-label="Kanvas simulasi 3D UGV SRB-FeOB"></canvas>
+
+    <!-- Indikator Loading -->
+    <div id="sim-loading" class="stage-overlay">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="sim-loading-text">Memuat model 3D UGV...</p>
+    </div>
+
+    <!-- Fallback jika WebGL 2 tidak tersedia -->
+    <div id="sim-webgl-fallback" class="stage-overlay" hidden>
+      <p>
+        <strong>WebGL 2 tidak tersedia pada browser atau perangkat Anda.</strong><br>
+        Silakan buka halaman ini menggunakan Chrome, Edge, atau Safari versi terbaru dengan akselerasi grafis aktif.
+      </p>
+      <a class="btn btn-primary" href="./index.html">Kembali ke Halaman Utama</a>
+    </div>
+
+    <!-- HUD Telemetri & Petunjuk Keyboard -->
+    <div class="sim-hud-top">
+      <div class="hud-card" aria-live="polite">
+        <div class="hud-speed-row">
+          <span class="hud-sub">Kecepatan (Skala Uji)</span>
+          <span id="hud-speed" class="hud-speed-val">0,00 m/s</span>
+        </div>
+        <div class="hud-sub">Target uji: 0,20 – 0,30 m/s</div>
+
+        <div class="motor-bars">
+          <div class="motor-bar-item">
+            <span>Motor Kiri</span>
+            <div class="motor-track">
+              <div id="motor-left-bar" class="motor-fill"></div>
+            </div>
+          </div>
+          <div class="motor-bar-item">
+            <span>Motor Kanan</span>
+            <div class="motor-track">
+              <div id="motor-right-bar" class="motor-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-implements" role="group" aria-label="Kontrol naik turun cangkul dan bulldozer">
+          <button id="btn-cangkul" class="impl-btn" type="button" data-implement="cangkul" aria-pressed="false">
+            <span class="impl-name">Cangkul</span>
+            <span id="cangkul-state" class="impl-state">↓ Turun</span>
+          </button>
+          <button id="btn-bulldozer" class="impl-btn" type="button" data-implement="bulldozer" aria-pressed="false">
+            <span class="impl-name">Bulldozer</span>
+            <span id="bulldozer-state" class="impl-state">↓ Turun</span>
+          </button>
+        </div>
+
+        <div id="hud-model-source" class="hud-sub" style="margin-top: 6px;"></div>
+        <div id="hud-boundary" class="hud-alert" hidden>Mencapai batas area uji</div>
+      </div>
+
+      <div class="hud-card key-hints">
+        <div><strong>Kontrol Keyboard &amp; Kamera</strong></div>
+        <div><kbd>W</kbd>/<kbd>↑</kbd> Maju • <kbd>S</kbd>/<kbd>↓</kbd> Mundur</div>
+        <div><kbd>A</kbd>/<kbd>←</kbd> Kiri • <kbd>D</kbd>/<kbd>→</kbd> Kanan</div>
+        <div><kbd>1</kbd> Cangkul • <kbd>2</kbd> Bulldozer (Naik/Turun)</div>
+        <div><kbd>R</kbd> Reset • <kbd>C</kbd> Mode Kamera • Seret/Cubit: Orbit &amp; Zoom</div>
+      </div>
+    </div>
+
+    <!-- Tombol On-Screen Sentuh (Mobile-first & mendukung tahan tombol) -->
+    <div class="sim-controls-dock" aria-label="Kontrol gerak UGV">
+      <div class="pad-group" role="group" aria-label="Arah belok">
+        <button class="ctrl-btn" type="button" data-control="left" aria-label="Belok kiri" aria-pressed="false">
+          ◀<span>Kiri</span>
+        </button>
+        <button class="ctrl-btn" type="button" data-control="right" aria-label="Belok kanan" aria-pressed="false">
+          ▶<span>Kanan</span>
+        </button>
+      </div>
+
+      <div class="pad-group pad-vertical" role="group" aria-label="Maju dan mundur">
+        <button class="ctrl-btn" type="button" data-control="forward" aria-label="Maju" aria-pressed="false">
+          ▲<span>Maju</span>
+        </button>
+        <button class="ctrl-btn" type="button" data-control="backward" aria-label="Mundur" aria-pressed="false">
+          ▼<span>Mundur</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./js/simulation.js"></script>
+</body>
+</html>
