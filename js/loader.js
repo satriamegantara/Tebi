@@ -603,6 +603,62 @@ function setupImplementRig(root, gltfScene) {
   };
 }
 
+export const DEFAULT_IMPLEMENT_STROKE_SECONDS = 2.0;
+
+/**
+ * Kurva ramp aktuator mekanis: tarikan awal lembut, laju kerja stabil di tengah,
+ * dan perlambatan halus saat menyentuh posisi batas atas maupun bawah.
+ */
+function easeMechanicalActuator(t) {
+  const p = Math.max(0, Math.min(1, Number(t) || 0));
+  const smooth = p * p * (3 - 2 * p);
+  return 0.25 * p + 0.75 * smooth;
+}
+
+/**
+ * Membuat pengontrol durasi gerak mekanis naik-turun untuk cangkul & bulldozer
+ * agar showcase dan simulasi memakai kurva gerak aktuator linear yang sama.
+ */
+export function createImplementAnimator({
+  duration = DEFAULT_IMPLEMENT_STROKE_SECONDS,
+} = {}) {
+  const safeDuration = Math.max(0.1, Number(duration) || DEFAULT_IMPLEMENT_STROKE_SECONDS);
+  const progress = { cangkul: 0, bulldozer: 0 };
+  const values = { cangkul: 0, bulldozer: 0 };
+
+  const stepAxis = (key, target, stepLen, instant) => {
+    const clampedTarget = Math.max(0, Math.min(1, Number(target) || 0));
+    if (instant) {
+      progress[key] = clampedTarget;
+    } else {
+      const delta = clampedTarget - progress[key];
+      if (Math.abs(delta) <= stepLen) {
+        progress[key] = clampedTarget;
+      } else {
+        progress[key] += Math.sign(delta) * stepLen;
+      }
+    }
+    values[key] = easeMechanicalActuator(progress[key]);
+  };
+
+  return {
+    duration: safeDuration,
+    step(targets = {}, dt = 0, { instant = false } = {}) {
+      const safeDt = Math.max(0, Number(dt) || 0);
+      const stepLen = safeDt / safeDuration;
+      stepAxis('cangkul', targets.cangkul ?? 0, stepLen, instant);
+      stepAxis('bulldozer', targets.bulldozer ?? 0, stepLen, instant);
+      return { ...values };
+    },
+    reset(targets = { cangkul: 0, bulldozer: 0 }) {
+      return this.step(targets, 0, { instant: true });
+    },
+    getValues() {
+      return { ...values };
+    },
+  };
+}
+
 /**
  * Membangun model 3D UGV prosedural sementara (palet hijau-oranye + cangkul 9 gigi,
  * garu 11 jari, 2 tangki, box kendali, 4 roda) saat file assets/ugv.glb belum tersedia.

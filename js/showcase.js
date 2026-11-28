@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { isWebGL2Available, loadUGVModel } from './loader.js';
+import { createImplementAnimator, isWebGL2Available, loadUGVModel } from './loader.js';
 
 const IDLE_RESUME_DELAY_MS = 3200;
 
@@ -192,7 +192,7 @@ async function initShowcase() {
   }
 
   const implTargets = { cangkul: 0, bulldozer: 0 };
-  const implValues = { cangkul: 0, bulldozer: 0 };
+  const implAnimator = createImplementAnimator();
 
   const syncImplementUI = () => {
     const cDown = implTargets.cangkul > 0.5;
@@ -236,15 +236,9 @@ async function initShowcase() {
     prevTime = now;
     if (!isVisible) return;
 
-    if (prefersReducedMotion) {
-      implValues.cangkul = implTargets.cangkul;
-      implValues.bulldozer = implTargets.bulldozer;
-    } else {
-      const alpha = 1 - Math.exp(-6.5 * dt);
-      implValues.cangkul += (implTargets.cangkul - implValues.cangkul) * alpha;
-      implValues.bulldozer += (implTargets.bulldozer - implValues.bulldozer) * alpha;
-    }
-    result.setImplements?.(implValues);
+    result.setImplements?.(
+      implAnimator.step(implTargets, dt, { instant: prefersReducedMotion })
+    );
 
     controls.update();
     renderer.render(scene, camera);

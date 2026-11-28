@@ -57,14 +57,14 @@
       <a class="btn btn-primary" href="./index.html">Kembali ke Halaman Utama</a>
     </div>
 
-    <!-- HUD Telemetri & Petunjuk Keyboard -->
-    <div class="sim-hud-top">
+    <!-- HUD Telemetri, Kontrol Cangkul/Bulldozer, Joystick Mobile & Tombol Desktop -->
+    <div class="sim-ui-layer">
       <div class="hud-card" aria-live="polite">
         <div class="hud-speed-row">
           <span class="hud-sub">Kecepatan (Skala Uji)</span>
           <span id="hud-speed" class="hud-speed-val">0,00 m/s</span>
         </div>
-        <div class="hud-sub">Target uji: 0,20 – 0,30 m/s</div>
+        <div class="hud-sub hud-target-note">Target uji: 0,20 – 0,30 m/s</div>
 
         <div class="motor-bars">
           <div class="motor-bar-item">
@@ -81,19 +81,19 @@
           </div>
         </div>
 
-        <div class="hud-implements" role="group" aria-label="Kontrol naik turun cangkul dan bulldozer">
-          <button id="btn-cangkul" class="impl-btn" type="button" data-implement="cangkul" aria-pressed="false">
-            <span class="impl-name">Cangkul</span>
-            <span id="cangkul-state" class="impl-state">↑ Naik</span>
-          </button>
-          <button id="btn-bulldozer" class="impl-btn" type="button" data-implement="bulldozer" aria-pressed="false">
-            <span class="impl-name">Bulldozer</span>
-            <span id="bulldozer-state" class="impl-state">↑ Naik</span>
-          </button>
-        </div>
-
-        <div id="hud-model-source" class="hud-sub" style="margin-top: 6px;"></div>
+        <div id="hud-model-source" class="hud-sub hud-model-source"></div>
         <div id="hud-boundary" class="hud-alert" hidden>Mencapai batas area uji</div>
+      </div>
+
+      <div class="hud-implements" role="group" aria-label="Kontrol naik turun cangkul dan bulldozer">
+        <button id="btn-cangkul" class="impl-btn" type="button" data-implement="cangkul" aria-pressed="false">
+          <span class="impl-name">Cangkul</span>
+          <span id="cangkul-state" class="impl-state">↑ Naik</span>
+        </button>
+        <button id="btn-bulldozer" class="impl-btn" type="button" data-implement="bulldozer" aria-pressed="false">
+          <span class="impl-name">Bulldozer</span>
+          <span id="bulldozer-state" class="impl-state">↑ Naik</span>
+        </button>
       </div>
 
       <div class="hud-card key-hints">
@@ -103,26 +103,39 @@
         <div><kbd>1</kbd> Cangkul • <kbd>2</kbd> Bulldozer (Naik/Turun)</div>
         <div><kbd>R</kbd> Reset • <kbd>C</kbd> Mode Kamera • Seret/Cubit: Orbit &amp; Zoom</div>
       </div>
-    </div>
 
-    <!-- Tombol On-Screen Sentuh (Mobile-first & mendukung tahan tombol) -->
-    <div class="sim-controls-dock" aria-label="Kontrol gerak UGV">
-      <div class="pad-group" role="group" aria-label="Arah belok">
-        <button class="ctrl-btn" type="button" data-control="left" aria-label="Belok kiri" aria-pressed="false">
-          ◀<span>Kiri</span>
-        </button>
-        <button class="ctrl-btn" type="button" data-control="right" aria-label="Belok kanan" aria-pressed="false">
-          ▶<span>Kanan</span>
-        </button>
+      <!-- Tombol On-Screen Desktop (Keyboard + Klik/Tahan) -->
+      <div class="sim-controls-dock" aria-label="Kontrol gerak UGV">
+        <div class="pad-group" role="group" aria-label="Arah belok">
+          <button class="ctrl-btn" type="button" data-control="left" aria-label="Belok kiri" aria-pressed="false">
+            ◀<span>Kiri</span>
+          </button>
+          <button class="ctrl-btn" type="button" data-control="right" aria-label="Belok kanan" aria-pressed="false">
+            ▶<span>Kanan</span>
+          </button>
+        </div>
+
+        <div class="pad-group pad-vertical" role="group" aria-label="Maju dan mundur">
+          <button class="ctrl-btn" type="button" data-control="forward" aria-label="Maju" aria-pressed="false">
+            ▲<span>Maju</span>
+          </button>
+          <button class="ctrl-btn" type="button" data-control="backward" aria-label="Mundur" aria-pressed="false">
+            ▼<span>Mundur</span>
+          </button>
+        </div>
       </div>
 
-      <div class="pad-group pad-vertical" role="group" aria-label="Maju dan mundur">
-        <button class="ctrl-btn" type="button" data-control="forward" aria-label="Maju" aria-pressed="false">
-          ▲<span>Maju</span>
-        </button>
-        <button class="ctrl-btn" type="button" data-control="backward" aria-label="Mundur" aria-pressed="false">
-          ▼<span>Mundur</span>
-        </button>
+      <!-- Joystick Analog Sentuh Mobile (Kanan Bawah) -->
+      <div
+        id="sim-joystick"
+        class="sim-joystick"
+        data-joystick
+        role="application"
+        aria-label="Joystick sentuh kendali UGV"
+      >
+        <div class="joystick-ring" aria-hidden="true"></div>
+        <div class="joystick-crosshair" aria-hidden="true"></div>
+        <div class="joystick-knob" data-joystick-knob aria-hidden="true"></div>
       </div>
     </div>
   </main>

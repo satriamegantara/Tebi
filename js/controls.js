@@ -1,7 +1,8 @@
 /**
- * Pengelola input keyboard (WASD / tombol panah) dan tombol sentuh on-screen.
- * Mendukung penekanan multi-tombol (misalnya maju sambil belok) dan menahan tombol
- * sentuh tanpa memicu scroll atau menu konteks di perangkat seluler.
+ * Pengelola input keyboard (WASD / tombol panah), tombol sentuh desktop,
+ * dan joystick analog sentuh (mobile).
+ * Mendukung multi-touch sehingga joystick kanan & tombol cangkul/dozer kiri
+ * dapat ditekan bersamaan tanpa scroll atau menu konteks di perangkat seluler.
  */
 
 const KEY_TO_ACTION = {
@@ -15,10 +16,16 @@ const KEY_TO_ACTION = {
   ArrowRight: 'right',
 };
 
+const JOYSTICK_DEADZONE = 0.08;
+
+function clampUnit(value) {
+  return Math.max(-1, Math.min(1, value));
+}
+
 export class UGVControls {
   /**
    * @param {object} [options]
-   * @param {HTMLElement|Document} [options.root=document] Kontainer tombol sentuh [data-control]
+   * @param {HTMLElement|Document} [options.root=document] Kontainer kontrol [data-control], [data-joystick], [data-implement]
    * @param {() => void} [options.onReset] Callback pintasan keyboard R
    * @param {() => void} [options.onToggleCamera] Callback pintasan keyboard C
    * @param {(name: string) => void} [options.onToggleImplement] Callback tombol/pintasan 1 & 2
@@ -44,6 +51,11 @@ export class UGVControls {
       left: 0,
       right: 0,
     };
+
+    this.joystickEl = null;
+    this.joystickKnob = null;
+    this.joystickPointerId = null;
+    this.joystickVector = { throttle: 0, turn: 0 };
 
     this.buttons = new Map();
     this._boundHandlers = [];
@@ -100,20 +112,23 @@ export class UGVControls {
       this.touchCounts.backward = 0;
       this.touchCounts.left = 0;
       this.touchCounts.right = 0;
+      this._resetJoystick();
       this._syncButtonVisuals();
     };
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', clearAll);
-    document.addEventListener('visibilitychange', () => {
+    const onVisibilityChange = () => {
       if (document.hidden) clearAll();
-    });
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     this._boundHandlers.push(
       [window, 'keydown', onKeyDown],
       [window, 'keyup', onKeyUp],
-      [window, 'blur', clearAll]
+      [window, 'blur', clearAll],
+      [document, 'visibilitychange', onVisibilityChange]
     );
 
     const controlButtons = this.root.querySelectorAll('[data-control]');
@@ -168,6 +183,8 @@ export class UGVControls {
       );
     });
 
+    this._bindJoystick();
+
     const implButtons = this.root.querySelectorAll('[data-implement]');
     implButtons.forEach((btn) => {
       const name = btn.dataset.implement;
@@ -176,6 +193,108 @@ export class UGVControls {
       btn.addEventListener('click', onClick);
       this._boundHandlers.push([btn, 'click', onClick]);
     });
+  }
+
+  _bindJoystick() {
+    if (typeof this.root.querySelector !== 'function') return;
+    const joy = this.root.querySelector('[data-joystick]');
+    if (!joy) return;
+
+    this.joystickEl = joy;
+    this.joystickKnob = joy.querySelector('[data-joystick-knob]');
+
+    const onPointerDown = (event) => {
+      event.preventDefault();
+      if (this.joystickPointerId !== null) return;
+      this.joystickPointerId = event.pointerId;
+      if (typeof joy.setPointerCapture === 'function') {
+        try {
+          joy.setPointerCapture(event.pointerId);
+        } catch {
+          // Abaikan bila pointer sudah dilepas
+        }
+      }
+      joy.classList.add('is-active');
+      this._updateJoystickFromPointer(event);
+    };
+
+    const onPointerMove = (event) => {
+      if (event.pointerId !== this.joystickPointerId) return;
+      event.preventDefault();
+      this._updateJoystickFromPointer(event);
+    };
+
+    const onPointerRelease = (event) => {
+      if (event.pointerId !== this.joystickPointerId) return;
+      this._resetJoystick();
+    };
+
+    const preventDefaultMenu = (event) => event.preventDefault();
+
+    joy.addEventListener('pointerdown', onPointerDown);
+    joy.addEventListener('pointermove', onPointerMove);
+    joy.addEventListener('pointerup', onPointerRelease);
+    joy.addEventListener('pointercancel', onPointerRelease);
+    joy.addEventListener('lostpointercapture', onPointerRelease);
+    joy.addEventListener('contextmenu', preventDefaultMenu);
+
+    this._boundHandlers.push(
+      [joy, 'pointerdown', onPointerDown],
+      [joy, 'pointermove', onPointerMove],
+      [joy, 'pointerup', onPointerRelease],
+      [joy, 'pointercancel', onPointerRelease],
+      [joy, 'lostpointercapture', onPointerRelease],
+      [joy, 'contextmenu', preventDefaultMenu]
+    );
+  }
+
+  _updateJoystickFromPointer(event) {
+    if (!this.joystickEl) return;
+    const rect = this.joystickEl.getBoundingClientRect();
+    const knobRect = this.joystickKnob?.getBoundingClientRect();
+    const knobSize = knobRect?.width > 0 ? knobRect.width : rect.width * 0.42;
+    const maxRadius = Math.max(16, (rect.width - knobSize) * 0.5);
+
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    let dx = event.clientX - cx;
+    let dy = event.clientY - cy;
+
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxRadius && dist > 0) {
+      const scale = maxRadius / dist;
+      dx *= scale;
+      dy *= scale;
+    }
+
+    if (this.joystickKnob) {
+      this.joystickKnob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+    }
+
+    const normMag = Math.min(1, dist / maxRadius);
+    if (normMag <= JOYSTICK_DEADZONE) {
+      this.joystickVector.throttle = 0;
+      this.joystickVector.turn = 0;
+      return;
+    }
+
+    const effective = (normMag - JOYSTICK_DEADZONE) / (1 - JOYSTICK_DEADZONE);
+    const dirX = dist > 0 ? dx / Math.min(dist, maxRadius) : 0;
+    const dirY = dist > 0 ? dy / Math.min(dist, maxRadius) : 0;
+
+    // Atas (-Y layar) = maju (+throttle), kiri (-X layar) = belok kiri (+turn)
+    this.joystickVector.throttle = clampUnit(-dirY * effective);
+    this.joystickVector.turn = clampUnit(-dirX * effective);
+  }
+
+  _resetJoystick() {
+    this.joystickPointerId = null;
+    this.joystickVector.throttle = 0;
+    this.joystickVector.turn = 0;
+    this.joystickEl?.classList.remove('is-active');
+    if (this.joystickKnob) {
+      this.joystickKnob.style.transform = 'translate3d(0px, 0px, 0)';
+    }
   }
 
   _isActive(action) {
@@ -202,10 +321,13 @@ export class UGVControls {
     const left = this._isActive('left') ? 1 : 0;
     const right = this._isActive('right') ? 1 : 0;
 
+    const throttle = clampUnit((fwd - bwd) + this.joystickVector.throttle);
+    const turn = clampUnit((left - right) + this.joystickVector.turn);
+
     return {
-      throttle: fwd - bwd,
-      turn: left - right,
-      isAnyActive: Boolean(fwd || bwd || left || right),
+      throttle,
+      turn,
+      isAnyActive: Boolean(fwd || bwd || left || right || throttle !== 0 || turn !== 0),
     };
   }
 

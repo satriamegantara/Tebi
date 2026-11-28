@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { isWebGL2Available, loadUGVModel } from './loader.js';
+import { createImplementAnimator, isWebGL2Available, loadUGVModel } from './loader.js';
 import { DifferentialVehicle } from './vehicle.js';
 import { UGVControls } from './controls.js';
 
@@ -241,7 +241,7 @@ async function initSimulation() {
   let followCamera = true;
   let result = null;
   const implementTargets = { cangkul: 0, bulldozer: 0 };
-  const implementValues = { cangkul: 0, bulldozer: 0 };
+  const implementAnimator = createImplementAnimator();
 
   const syncImplementButtons = () => {
     const cDown = implementTargets.cangkul > 0.5;
@@ -294,9 +294,7 @@ async function initSimulation() {
     vehicle.reset();
     implementTargets.cangkul = 0;
     implementTargets.bulldozer = 0;
-    implementValues.cangkul = 0;
-    implementValues.bulldozer = 0;
-    result?.setImplements?.(implementValues);
+    result?.setImplements?.(implementAnimator.reset(implementTargets));
     syncImplementButtons();
     syncTelemetryHUD(vehicle.getTelemetry());
     controls.target.set(0, 0.35, 0);
@@ -365,10 +363,7 @@ async function initSimulation() {
     prevPos.set(vehicle.x, 0, vehicle.z);
     vehicle.update(inputControls.getInput(), dt);
 
-    const implLerp = 1 - Math.exp(-6.5 * dt);
-    implementValues.cangkul += (implementTargets.cangkul - implementValues.cangkul) * implLerp;
-    implementValues.bulldozer += (implementTargets.bulldozer - implementValues.bulldozer) * implLerp;
-    result.setImplements?.(implementValues);
+    result.setImplements?.(implementAnimator.step(implementTargets, dt));
 
     if (followCamera) {
       const dx = vehicle.x - prevPos.x;
