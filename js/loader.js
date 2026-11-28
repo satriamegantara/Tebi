@@ -376,6 +376,7 @@ function normalizeUGVModel(gltfScene, targetLength) {
 }
 
 const _tmpPinVec = new THREE.Vector3();
+const _upY = new THREE.Vector3(0, 1, 0);
 
 function collectNameMap(root) {
   const map = new Map();
@@ -426,9 +427,17 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   lowerPivot.name = `pivot_act_lower_${def.id}`;
   lowerPivot.position.copy(lowerLocalInMain);
   mainPivot.add(lowerPivot);
-  mainPivot.updateMatrixWorld(true);
-  for (const obj of rodObjs) lowerPivot.attach(obj);
 
+  const dirToUpper = upperPos.clone().sub(lowerPos).normalize();
+  const rodAlign = new THREE.Group();
+  rodAlign.name = `align_rod_${def.id}`;
+  rodAlign.quaternion.setFromUnitVectors(_upY, dirToUpper);
+  lowerPivot.add(rodAlign);
+
+  mainPivot.updateMatrixWorld(true);
+  for (const obj of rodObjs) rodAlign.attach(obj);
+
+  const restLen = upperPos.distanceTo(lowerPos);
   const restPhi = Math.atan2(-(lowerPos.y - upperPos.y), lowerPos.z - upperPos.z);
 
   return {
@@ -436,6 +445,8 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
     lowerLocalAnchor: lowerLocalInMain,
     upperPivot,
     lowerPivot,
+    rodAlign,
+    restLen,
     restPhi,
   };
 }
@@ -445,6 +456,7 @@ function syncActuatorPair(pair, mainPivot, implAngle) {
   mainPivot.updateMatrix();
   _tmpPinVec.copy(pair.lowerLocalAnchor).applyMatrix4(mainPivot.matrix);
 
+  const dx = _tmpPinVec.x - pair.upperPos.x;
   const dy = _tmpPinVec.y - pair.upperPos.y;
   const dz = _tmpPinVec.z - pair.upperPos.z;
   let delta = Math.atan2(-dy, dz) - pair.restPhi;
@@ -453,6 +465,11 @@ function syncActuatorPair(pair, mainPivot, implAngle) {
 
   pair.upperPivot.rotation.x = delta;
   pair.lowerPivot.rotation.x = delta - implAngle;
+
+  if (pair.rodAlign && pair.restLen > 1e-4) {
+    const curLen = Math.hypot(dx, dy, dz);
+    pair.rodAlign.scale.y = Math.max(1, curLen / pair.restLen);
+  }
 }
 
 function setupCadImplement(root, nameMap, config) {
@@ -508,8 +525,8 @@ function setupImplementRig(root, gltfScene) {
       { id: 'cangkul_L', cyl: ['Body740', 'Body744'], rod: 'Body739', upperPin: [-24.53, 27.72, 19.49], lowerPin: [-24.53, 10.94, 5.54] },
       { id: 'cangkul_R', cyl: ['Body747', 'Body745'], rod: 'Body751', upperPin: [-49.9, 27.72, 19.49], lowerPin: [-49.9, 10.94, 5.54] },
     ],
-    minAngle: -0.06,
-    maxAngle: 0.68,
+    minAngle: 0,
+    maxAngle: -0.24,
   });
 
   let bulldozerRig = setupCadImplement(root, nameMap, {
@@ -522,7 +539,7 @@ function setupImplementRig(root, gltfScene) {
       { id: 'dozer_R', cyl: 'Body781', rod: 'Body778', upperPin: [-53.46, 122.32, 3.5], lowerPin: [-54.76, 117.58, -8.58] },
     ],
     minAngle: 0,
-    maxAngle: 0.40,
+    maxAngle: -0.18,
   });
 
   // Fallback untuk model prosedural sementara (cangkul_9_gigi & garu_11_jari)
@@ -539,7 +556,7 @@ function setupImplementRig(root, gltfScene) {
       pivot,
       setRatio(ratio) {
         const t = Math.max(0, Math.min(1, Number(ratio) || 0));
-        this.pivot.rotation.x = -0.05 + 0.65 * t;
+        this.pivot.rotation.x = -0.35 * t;
       },
     };
   }
@@ -557,7 +574,7 @@ function setupImplementRig(root, gltfScene) {
       pivot,
       setRatio(ratio) {
         const t = Math.max(0, Math.min(1, Number(ratio) || 0));
-        this.pivot.rotation.x = -0.52 * t;
+        this.pivot.rotation.x = 0.35 * t;
       },
     };
   }

@@ -195,17 +195,17 @@ async function initShowcase() {
   const implValues = { cangkul: 0, bulldozer: 0 };
 
   const syncImplementUI = () => {
-    const cUp = implTargets.cangkul > 0.5;
+    const cDown = implTargets.cangkul > 0.5;
     if (cangkulBtn) {
-      cangkulBtn.classList.toggle('is-active', cUp);
-      cangkulBtn.setAttribute('aria-pressed', cUp ? 'true' : 'false');
-      cangkulBtn.textContent = cUp ? 'Cangkul: ↑ Naik' : 'Cangkul: ↓ Turun';
+      cangkulBtn.classList.toggle('is-active', cDown);
+      cangkulBtn.setAttribute('aria-pressed', cDown ? 'true' : 'false');
+      cangkulBtn.textContent = cDown ? 'Cangkul: ↓ Turun' : 'Cangkul: ↑ Naik';
     }
-    const bUp = implTargets.bulldozer > 0.5;
+    const bDown = implTargets.bulldozer > 0.5;
     if (bulldozerBtn) {
-      bulldozerBtn.classList.toggle('is-active', bUp);
-      bulldozerBtn.setAttribute('aria-pressed', bUp ? 'true' : 'false');
-      bulldozerBtn.textContent = bUp ? 'Bulldozer: ↑ Naik' : 'Bulldozer: ↓ Turun';
+      bulldozerBtn.classList.toggle('is-active', bDown);
+      bulldozerBtn.setAttribute('aria-pressed', bDown ? 'true' : 'false');
+      bulldozerBtn.textContent = bDown ? 'Bulldozer: ↓ Turun' : 'Bulldozer: ↑ Naik';
     }
   };
 

@@ -244,19 +244,19 @@ async function initSimulation() {
   const implementValues = { cangkul: 0, bulldozer: 0 };
 
   const syncImplementButtons = () => {
-    const cUp = implementTargets.cangkul > 0.5;
+    const cDown = implementTargets.cangkul > 0.5;
     if (cangkulBtn) {
-      cangkulBtn.classList.toggle('is-active', cUp);
-      cangkulBtn.setAttribute('aria-pressed', cUp ? 'true' : 'false');
+      cangkulBtn.classList.toggle('is-active', cDown);
+      cangkulBtn.setAttribute('aria-pressed', cDown ? 'true' : 'false');
     }
-    if (cangkulStateEl) cangkulStateEl.textContent = cUp ? '↑ Naik' : '↓ Turun';
+    if (cangkulStateEl) cangkulStateEl.textContent = cDown ? '↓ Turun' : '↑ Naik';
 
-    const bUp = implementTargets.bulldozer > 0.5;
+    const bDown = implementTargets.bulldozer > 0.5;
     if (bulldozerBtn) {
-      bulldozerBtn.classList.toggle('is-active', bUp);
-      bulldozerBtn.setAttribute('aria-pressed', bUp ? 'true' : 'false');
+      bulldozerBtn.classList.toggle('is-active', bDown);
+      bulldozerBtn.setAttribute('aria-pressed', bDown ? 'true' : 'false');
     }
-    if (bulldozerStateEl) bulldozerStateEl.textContent = bUp ? '↑ Naik' : '↓ Turun';
+    if (bulldozerStateEl) bulldozerStateEl.textContent = bDown ? '↓ Turun' : '↑ Naik';
   };
 
   const toggleImplement = (name) => {
