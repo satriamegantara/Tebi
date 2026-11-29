@@ -195,14 +195,18 @@ async function initShowcase() {
   const implAnimator = createImplementAnimator();
 
   const syncImplementUI = () => {
+    const hasCangkul = Boolean(result.implements?.cangkul);
+    const hasBulldozer = Boolean(result.implements?.bulldozer);
     const cDown = implTargets.cangkul > 0.5;
     if (cangkulBtn) {
+      cangkulBtn.hidden = !hasCangkul;
       cangkulBtn.classList.toggle('is-active', cDown);
       cangkulBtn.setAttribute('aria-pressed', cDown ? 'true' : 'false');
       cangkulBtn.textContent = cDown ? 'Cangkul: ↓ Turun' : 'Cangkul: ↑ Naik';
     }
     const bDown = implTargets.bulldozer > 0.5;
     if (bulldozerBtn) {
+      bulldozerBtn.hidden = !hasBulldozer;
       bulldozerBtn.classList.toggle('is-active', bDown);
       bulldozerBtn.setAttribute('aria-pressed', bDown ? 'true' : 'false');
       bulldozerBtn.textContent = bDown ? 'Bulldozer: ↓ Turun' : 'Bulldozer: ↑ Naik';
@@ -210,10 +214,12 @@ async function initShowcase() {
   };
 
   cangkulBtn?.addEventListener('click', () => {
+    if (!result.implements?.cangkul) return;
     implTargets.cangkul = implTargets.cangkul > 0.5 ? 0 : 1;
     syncImplementUI();
   });
   bulldozerBtn?.addEventListener('click', () => {
+    if (!result.implements?.bulldozer) return;
     implTargets.bulldozer = implTargets.bulldozer > 0.5 ? 0 : 1;
     syncImplementUI();
   });

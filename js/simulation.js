@@ -162,6 +162,8 @@ async function initSimulation() {
   const motorRightBar = document.getElementById('motor-right-bar');
   const boundaryAlertEl = document.getElementById('hud-boundary');
   const modelSourceEl = document.getElementById('hud-model-source');
+  const implGroupEl = document.querySelector('.hud-implements');
+  const keyHintImplementsEl = document.getElementById('key-hint-implements');
   const cangkulBtn = document.getElementById('btn-cangkul');
   const cangkulStateEl = document.getElementById('cangkul-state');
   const bulldozerBtn = document.getElementById('btn-bulldozer');
@@ -244,8 +246,22 @@ async function initSimulation() {
   const implementAnimator = createImplementAnimator();
 
   const syncImplementButtons = () => {
+    const hasCangkul = result ? Boolean(result.implements?.cangkul) : true;
+    const hasBulldozer = result ? Boolean(result.implements?.bulldozer) : true;
+
+    if (implGroupEl) {
+      implGroupEl.hidden = !hasCangkul && !hasBulldozer;
+      implGroupEl.classList.toggle('is-single', Number(hasCangkul) + Number(hasBulldozer) === 1);
+    }
+    if (keyHintImplementsEl) {
+      keyHintImplementsEl.innerHTML = hasBulldozer
+        ? '<kbd>1</kbd> Cangkul • <kbd>2</kbd> Bulldozer (Naik/Turun)'
+        : '<kbd>1</kbd> Cangkul (Naik/Turun)';
+    }
+
     const cDown = implementTargets.cangkul > 0.5;
     if (cangkulBtn) {
+      cangkulBtn.hidden = !hasCangkul;
       cangkulBtn.classList.toggle('is-active', cDown);
       cangkulBtn.setAttribute('aria-pressed', cDown ? 'true' : 'false');
     }
@@ -253,6 +269,7 @@ async function initSimulation() {
 
     const bDown = implementTargets.bulldozer > 0.5;
     if (bulldozerBtn) {
+      bulldozerBtn.hidden = !hasBulldozer;
       bulldozerBtn.classList.toggle('is-active', bDown);
       bulldozerBtn.setAttribute('aria-pressed', bDown ? 'true' : 'false');
     }
@@ -260,7 +277,7 @@ async function initSimulation() {
   };
 
   const toggleImplement = (name) => {
-    if (name === 'cangkul' || name === 'bulldozer') {
+    if ((name === 'cangkul' || name === 'bulldozer') && (!result || result.implements?.[name])) {
       implementTargets[name] = implementTargets[name] > 0.5 ? 0 : 1;
       syncImplementButtons();
     }
@@ -344,6 +361,7 @@ async function initSimulation() {
 
   scene.add(result.root);
   vehicle.attachModel(result.root, result.wheels, result.metrics);
+  syncImplementButtons();
 
   if (loadingOverlay) loadingOverlay.hidden = true;
   if (modelSourceEl) {

@@ -80,6 +80,21 @@ function findSimLabTires(root) {
   return tires.length === 4 ? tires : null;
 }
 
+/**
+ * Mengumpulkan 4 grup roda lengkap (ban, velg, dan mur) pada ekspor CAD TEBI v1.
+ */
+function findTebiWheels(root) {
+  const targetNames = new Set(['roda_390', 'roda_-390', 'roda_390_(1)', 'roda_-390_(1)']);
+  const wheels = [];
+  root.traverse((obj) => {
+    const key = (obj.name || '').toLowerCase();
+    if (targetNames.has(key) && obj.children.length > 1) {
+      wheels.push(obj);
+    }
+  });
+  return wheels.length === 4 ? wheels : null;
+}
+
 function findSimLabWheelExtras(root) {
   const rims = [];
   const nuts = [];
@@ -238,7 +253,8 @@ function normalizeUGVModel(gltfScene, targetLength) {
   root.updateMatrixWorld(true);
   const rawWheels = extractWheels(gltfScene);
   const hasNamedWheels = Boolean(rawWheels.fl && rawWheels.fr && rawWheels.rl && rawWheels.rr);
-  const simLabTires = hasNamedWheels ? null : findSimLabTires(gltfScene);
+  const tebiWheels = hasNamedWheels ? null : findTebiWheels(gltfScene);
+  const simLabTires = hasNamedWheels || tebiWheels ? null : findSimLabTires(gltfScene);
 
   if (hasNamedWheels) {
     const pFL = new THREE.Vector3();
@@ -264,8 +280,8 @@ function normalizeUGVModel(gltfScene, targetLength) {
       const snapped = Math.round(angleToNegZ / (Math.PI / 2)) * (Math.PI / 2);
       wrapper.rotation.y = snapped;
     }
-  } else if (simLabTires) {
-    alignCadWrapperFromTires(root, wrapper, gltfScene, simLabTires);
+  } else if (tebiWheels || simLabTires) {
+    alignCadWrapperFromTires(root, wrapper, gltfScene, tebiWheels || simLabTires);
   }
 
   root.updateMatrixWorld(true);
@@ -317,14 +333,17 @@ function normalizeUGVModel(gltfScene, targetLength) {
       pivot.attach(mesh);
       wheels[key] = pivot;
     }
-  } else if (simLabTires) {
-    const extras = findSimLabWheelExtras(gltfScene).map((obj) => ({
-      obj,
-      center: new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()),
-    }));
+  } else if (tebiWheels || simLabTires) {
+    const wheelObjs = tebiWheels || simLabTires;
+    const extras = tebiWheels
+      ? []
+      : findSimLabWheelExtras(gltfScene).map((obj) => ({
+          obj,
+          center: new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()),
+        }));
 
-    for (const tire of simLabTires) {
-      const wBox = new THREE.Box3().setFromObject(tire);
+    for (const wheelObj of wheelObjs) {
+      const wBox = new THREE.Box3().setFromObject(wheelObj);
       const wCenter = wBox.getCenter(new THREE.Vector3());
       const wSize = wBox.getSize(new THREE.Vector3());
       const radius = Math.max(wSize.y, wSize.z) * 0.5;
@@ -336,7 +355,7 @@ function normalizeUGVModel(gltfScene, targetLength) {
       pivot.position.copy(wCenter);
       root.add(pivot);
       root.updateMatrixWorld(true);
-      pivot.attach(tire);
+      pivot.attach(wheelObj);
 
       for (const extra of extras) {
         if (extra.center.distanceTo(wCenter) < radius * 0.9) {
@@ -405,6 +424,11 @@ function rawPointToRoot(root, refObj, rawPoint) {
   return root.worldToLocal(worldPos);
 }
 
+function getObjectCenterInRoot(root, obj) {
+  const box = new THREE.Box3().setFromObject(obj);
+  return root.worldToLocal(box.getCenter(new THREE.Vector3()));
+}
+
 function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   const cylNames = Array.isArray(def.cyl) ? def.cyl : [def.cyl];
   const rodNames = Array.isArray(def.rod) ? def.rod : [def.rod];
@@ -412,8 +436,23 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   const rodObjs = rodNames.map((n) => nameMap.get(n.toLowerCase())).filter(Boolean);
   if (!cylObjs.length || !rodObjs.length) return null;
 
-  const upperPos = rawPointToRoot(root, refObj, def.upperPin);
-  const lowerPos = rawPointToRoot(root, refObj, def.lowerPin);
+  let upperPos = null;
+  if (def.upperPinMesh) {
+    const pinObj = nameMap.get(def.upperPinMesh.toLowerCase());
+    if (pinObj) upperPos = getObjectCenterInRoot(root, pinObj);
+  } else if (def.upperPin) {
+    upperPos = rawPointToRoot(root, refObj, def.upperPin);
+  }
+
+  let lowerPos = null;
+  if (def.lowerPinMesh) {
+    const pinObj = nameMap.get(def.lowerPinMesh.toLowerCase());
+    if (pinObj) lowerPos = getObjectCenterInRoot(root, pinObj);
+  } else if (def.lowerPin) {
+    lowerPos = rawPointToRoot(root, refObj, def.lowerPin);
+  }
+
+  if (!upperPos || !lowerPos) return null;
 
   const upperPivot = new THREE.Group();
   upperPivot.name = `pivot_act_upper_${def.id}`;
@@ -435,10 +474,36 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
   lowerPivot.add(rodAlign);
 
   mainPivot.updateMatrixWorld(true);
+  const rodBox = new THREE.Box3().setFromObject(rodObjs[0]);
+  const rodSize = rodBox.getSize(new THREE.Vector3());
   for (const obj of rodObjs) rodAlign.attach(obj);
 
   const restLen = upperPos.distanceTo(lowerPos);
   const restPhi = Math.atan2(-(lowerPos.y - upperPos.y), lowerPos.z - upperPos.z);
+
+  let extShaft = null;
+  let topClearance = 0;
+  if (def.telescopingShaft && restLen > 1e-4) {
+    const shaftRadius = Math.max(0.002, Math.min(rodSize.x, rodSize.z) * 0.42);
+    let rodMat = null;
+    rodObjs[0].traverse((child) => {
+      if (!rodMat && child.isMesh && child.material) {
+        rodMat = Array.isArray(child.material) ? child.material[0] : child.material;
+      }
+    });
+    const shaftGeo = new THREE.CylinderGeometry(shaftRadius, shaftRadius, 1, 16);
+    shaftGeo.translate(0, 0.5, 0);
+    extShaft = new THREE.Mesh(
+      shaftGeo,
+      rodMat || new THREE.MeshStandardMaterial({ color: 0xaeb8b9, roughness: 0.35, metalness: 0.7 })
+    );
+    extShaft.name = `shaft_ext_${def.id}`;
+    extShaft.castShadow = true;
+    extShaft.receiveShadow = true;
+    topClearance = restLen * 0.22;
+    extShaft.scale.set(1, Math.max(0.01, restLen - topClearance), 1);
+    rodAlign.add(extShaft);
+  }
 
   return {
     upperPos,
@@ -446,6 +511,8 @@ function createActuatorPair(root, mainPivot, refObj, nameMap, def) {
     upperPivot,
     lowerPivot,
     rodAlign,
+    extShaft,
+    topClearance,
     restLen,
     restPhi,
   };
@@ -466,9 +533,13 @@ function syncActuatorPair(pair, mainPivot, implAngle) {
   pair.upperPivot.rotation.x = delta;
   pair.lowerPivot.rotation.x = delta - implAngle;
 
-  if (pair.rodAlign && pair.restLen > 1e-4) {
+  if (pair.restLen > 1e-4) {
     const curLen = Math.hypot(dx, dy, dz);
-    pair.rodAlign.scale.y = Math.max(1, curLen / pair.restLen);
+    if (pair.extShaft) {
+      pair.extShaft.scale.y = Math.max(0.01, curLen - pair.topClearance);
+    } else if (pair.rodAlign) {
+      pair.rodAlign.scale.y = Math.max(1, curLen / pair.restLen);
+    }
   }
 }
 
@@ -477,7 +548,14 @@ function setupCadImplement(root, nameMap, config) {
   if (!refObj) return null;
 
   root.updateMatrixWorld(true);
-  const hingeRoot = rawPointToRoot(root, refObj, config.hingeRaw);
+  let hingeRoot = null;
+  if (config.hingeMesh) {
+    const hingeObj = nameMap.get(config.hingeMesh.toLowerCase());
+    if (!hingeObj) return null;
+    hingeRoot = getObjectCenterInRoot(root, hingeObj);
+  } else {
+    hingeRoot = rawPointToRoot(root, refObj, config.hingeRaw);
+  }
 
   const pivot = new THREE.Group();
   pivot.name = config.pivotName;
@@ -511,23 +589,53 @@ function setupCadImplement(root, nameMap, config) {
 function setupImplementRig(root, gltfScene) {
   const nameMap = collectNameMap(gltfScene);
 
-  // Model CAD SimLab: rangka & gigi cangkul depan + bilah bulldozer bawah
-  const cangkulParts = [];
-  for (let n = 789; n <= 813; n += 1) cangkulParts.push(`Body${n}`);
-  cangkulParts.push('Body735', 'Body736', 'Body737', 'Body738', 'Body750', 'Body752', 'Body753', 'Body754');
-
+  // Model CAD TEBI v1 (terbaru): Garpu_9_gigi berengsel di Poros_melintang + 2 aktuator linear
   let cangkulRig = setupCadImplement(root, nameMap, {
-    refMesh: 'Body789',
+    refMesh: 'Poros_melintang',
+    hingeMesh: 'Poros_melintang',
     pivotName: 'pivot_cangkul',
-    hingeRaw: [-37.22, 35.73, 9.23],
-    partNames: cangkulParts,
+    partNames: ['Garpu_9_gigi'],
     actuators: [
-      { id: 'cangkul_L', cyl: ['Body740', 'Body744'], rod: 'Body739', upperPin: [-24.53, 27.72, 19.49], lowerPin: [-24.53, 10.94, 5.54] },
-      { id: 'cangkul_R', cyl: ['Body747', 'Body745'], rod: 'Body751', upperPin: [-49.9, 27.72, 19.49], lowerPin: [-49.9, 10.94, 5.54] },
+      {
+        id: 'cangkul_L',
+        cyl: 'Motor_dan_rumah_aktuator_-244',
+        rod: 'Batang_teleskopik_-244',
+        upperPinMesh: 'Pin_mata_motor_-244',
+        lowerPinMesh: 'Pin_mata_batang_-244',
+        telescopingShaft: true,
+      },
+      {
+        id: 'cangkul_R',
+        cyl: 'Motor_dan_rumah_aktuator_244',
+        rod: 'Batang_teleskopik_244',
+        upperPinMesh: 'Pin_mata_motor_244',
+        lowerPinMesh: 'Pin_mata_batang_244',
+        telescopingShaft: true,
+      },
     ],
     minAngle: 0,
-    maxAngle: -0.24,
+    maxAngle: (-64 * Math.PI) / 180,
   });
+
+  // Fallback model CAD SimLab lama (Body789..813 & Body760)
+  if (!cangkulRig) {
+    const cangkulParts = [];
+    for (let n = 789; n <= 813; n += 1) cangkulParts.push(`Body${n}`);
+    cangkulParts.push('Body735', 'Body736', 'Body737', 'Body738', 'Body750', 'Body752', 'Body753', 'Body754');
+
+    cangkulRig = setupCadImplement(root, nameMap, {
+      refMesh: 'Body789',
+      pivotName: 'pivot_cangkul',
+      hingeRaw: [-37.22, 35.73, 9.23],
+      partNames: cangkulParts,
+      actuators: [
+        { id: 'cangkul_L', cyl: ['Body740', 'Body744'], rod: 'Body739', upperPin: [-24.53, 27.72, 19.49], lowerPin: [-24.53, 10.94, 5.54] },
+        { id: 'cangkul_R', cyl: ['Body747', 'Body745'], rod: 'Body751', upperPin: [-49.9, 27.72, 19.49], lowerPin: [-49.9, 10.94, 5.54] },
+      ],
+      minAngle: 0,
+      maxAngle: -0.24,
+    });
+  }
 
   let bulldozerRig = setupCadImplement(root, nameMap, {
     refMesh: 'Body760',
